@@ -1,7 +1,6 @@
 ---
 name: principle-model-the-domain
-description: "Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
-disable-model-invocation: true
+description: "Use when writing stateful logic, or when code branches a lot or repeats a shape assumption across files. A pstack principle. Also use when $poteto-mode applies it or the person names Model the Domain."
 ---
 
 # Model the Domain

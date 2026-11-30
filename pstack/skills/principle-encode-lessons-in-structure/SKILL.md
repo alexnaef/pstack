@@ -1,7 +1,6 @@
 ---
 name: principle-encode-lessons-in-structure
-description: "Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text."
-disable-model-invocation: true
+description: "Use when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text. A pstack principle. Also use when $poteto-mode applies it or the person names Encode Lessons in Structure."
 ---
 
 # Encode Lessons in Structure
