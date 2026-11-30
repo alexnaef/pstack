@@ -2,9 +2,11 @@
 
 Benny does not know how to start or drive every app. The user must configure one control skill or adapter that implements this contract for the target app.
 
+On Capy this is usually the project's `verify-<app>` skill from pstack's `create-verification-skill` skill. It builds on `tools.capy.browser` for web apps, the built-in `computer-use` skill for desktop apps, and `tools.capy.bash` with background or detached execution for servers.
+
 Set its skill name in `control.skill_name`.
 
-Set the completed user-facing feature map path in `control.feature_map_path`. Copy and fill [`feature-map.example.md`](./feature-map.example.md) outside `.cursor/automations/benny/` instead of editing the copied example.
+Set the completed user-facing feature map path in `control.feature_map_path`. Copy and fill [`feature-map.example.md`](./feature-map.example.md) as `benny/feature-map.md` in the project Drive instead of editing the installed example.
 
 If the skill, feature map, or a required capability is absent, ambiguous, or incomplete, repro and fix work must fail closed.
 

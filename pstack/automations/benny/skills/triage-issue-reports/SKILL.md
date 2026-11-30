@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Classify one Slack report and post one useful verdict in its source thread. Create a tracker issue only for a clear, new bug. Do not reproduce or fix it here.
 
-Load the external Benny configuration supplied by the automation. If the config is missing, malformed, or incomplete, stop without posting or writing to the tracker.
+Load the Benny configuration at `benny/config.yaml` in the project Drive, as the automation prompt names it. If the config is missing, malformed, or incomplete, stop without posting or writing to the tracker.
 
 ## Hard safety rules
 
@@ -20,7 +20,7 @@ Load the external Benny configuration supplied by the automation. If the config 
 - Post one substantive verdict. Do not narrate progress.
 - The coordinator is the only Slack poster.
 - Delegated workers return findings only. They must be read-only and receive no Slack credentials or write actions.
-- Every child prompt must forbid `SendSlackMessage`, `PostToSlack`, `chat.postMessage`, and every other Slack write.
+- Every child prompt must forbid Capy's Slack send and react tools, `chat.postMessage`, and every other Slack write.
 - If worker isolation cannot enforce those limits, do the work in the coordinator.
 - Never create an issue that cannot link back to the source thread.
 - Prefer no ticket over a guessed or duplicate ticket.
@@ -31,7 +31,7 @@ Load the external Benny configuration supplied by the automation. If the config 
 
 Before making a work list or delegating:
 
-1. Read `source_channel_id` from the trigger.
+1. Read `source_channel_id` from the triggering Slack event in the run's context.
 2. Require it to equal the configured source channel.
 3. Set `SOURCE_THREAD_TS` to `trigger.thread_ts` when present. Otherwise use `trigger.ts`.
 4. Require a nonempty `SOURCE_THREAD_TS`.
@@ -126,7 +126,7 @@ No other case gets a ping.
 
 ## 6. Use the issue-tracker adapter
 
-The tracker is an adapter, not a required vendor. A Linear adapter is one valid example. A GitHub Issues adapter or another tracker may implement the same contract.
+The tracker is an adapter, not a required vendor. Capy issues are the default, through `tools.issue.*` and Capy's built-in `issues` skill. Linear through Capy's Linear integration is one option. A GitHub Issues adapter or another tracker may implement the same contract.
 
 The configured adapter must provide:
 
@@ -136,6 +136,8 @@ The configured adapter must provide:
 - Update an existing issue without replacing unrelated fields
 - Add a source link and recurrence note
 - Cancel, close, or delete an issue created by this run if the Slack handoff fails
+
+With Capy issues, search is `tools.issue.read` with `search`, create is `tools.issue.create`, update is `tools.issue.update`, and the source link and recurrence note go in `tools.issue.comment`. Issues are never deleted, so compensation moves the issue to a closed state such as Canceled.
 
 If a required operation is unavailable, fail closed for that write.
 
@@ -199,7 +201,7 @@ Do not put a guessed root cause in the title.
 
 ## 9. Post one verdict
 
-Run a fresh source-parent preflight. Then post exactly one reply with `channel=SOURCE_CHANNEL_ID` and `thread_ts=SOURCE_THREAD_TS`.
+Run a fresh source-parent preflight. Then post exactly one reply through Capy's Slack tools with `channel=SOURCE_CHANNEL_ID` and `thread_ts=SOURCE_THREAD_TS`.
 
 Never call a source-channel posting action without a nonempty `thread_ts`.
 
@@ -221,6 +223,8 @@ Marker contract:
 [benny:other]
 ```
 
+With Capy issues, `tracker=` carries the issue code instead of a URL.
+
 Use only the configured marker strings. The repro automation trusts the marker only when it comes from the configured triage identity in this source thread.
 
 After posting, read the same source thread and verify the verdict appears under `SOURCE_THREAD_TS`. If it does not, never retry at the root.
@@ -229,7 +233,7 @@ If this run created a tracker issue and the verdict did not land, use the adapte
 
 ## 10. Watch one follow-up window
 
-Watch the source thread for the configured follow-up window, then stop.
+Watch the source thread for the configured follow-up window, then stop. Between reads, `wait` on a timer of `budgets.poll_seconds`, or watch the thread with `tools.capy.subscribe`.
 
 - Answer only a direct question to the triage identity.
 - Apply a concrete correction to the tracker issue when safe.
