@@ -1,78 +1,82 @@
 ---
 name: setup-pstack
-description: Configure which models pstack uses per role and at what reasoning budget. Detects your available models and writes an always-applied rule that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
+description: "Use for $setup-pstack, \"configure pstack models\", \"pstack budget\", changing pstack's model choices, or checking a pstack install. Picks a model and reasoning level for each pstack role from the models you can use on Capy, and writes them as the models block in the AGENTS.md of the Drive scope pstack is installed into. INSTALL.md runs it as its last step."
 ---
 
 # Setup pstack
 
-Write `~/.cursor/rules/pstack-models.mdc`, an always-applied rule that sets pstack's model per role.
+Write the models block: a marked section in the `AGENTS.md` of the Drive scope pstack is installed into. Every thread in that scope reads that file at start, so the role lines are in context wherever pstack runs.
 
 ## Steps
 
-### 1. Detect available models
+### 1. Find the install scope
 
-Enumerate the model slugs you can pass to a `Task` subagent in this session. That is the dependable source. If Cursor also exposes a models API or CLI that lists the user's entitled models, prefer it for completeness. If you cannot detect any, ask the user to paste the slugs they have access to. Never write a real slug you have not confirmed is available. The aliases `inherit-parent` and `auto` are always valid even though they are not detected slugs.
+Read `pstack/INSTALLED.json` in each Drive scope listed in your context (personal, project, project+personal, organization). The scope whose manifest lists this skill is the install scope. If INSTALL.md called you, it names the scope. If several scopes hold a manifest, use the one the user names, else the narrowest (project+personal, then personal, then project, then organization) and say so. If none does, pstack was copied by hand or comes from a plugin. Ask which Drive scope should hold the block, defaulting to personal.
 
-### 2. Load current state
+Check the install while you are there. Every skill in the manifest has `skills/<name>/SKILL.md` in that scope, and the manifest's commit matches the version line in `poteto-mode/SKILL.md`'s folder when the install recorded one. Report anything missing in one line.
 
-The default role-to-model mapping is the rule shape shown in step 5 below. If `~/.cursor/rules/pstack-models.mdc` already exists, read it and treat its `# budget` line and its role values as the current choices. Otherwise start from those defaults. A line whose role is not in step 5, such as `hardest tasks`, `architect runners`, `reflect tooling`, or `why investigators`, is from a retired role. Drop it.
+### 2. Detect available models
 
-A rule without the `# defaults: 3` line comes from an older setup. That setup wrote a line for every role, so some of its values are old defaults, not choices. Before step 3, replace these values:
+The models you can pass to `tools.subagent.create` are the dependable source. Your context lists them with their reasoning levels, and Capy refuses a blocked model and names the permitted ones. Never write a model you have not confirmed is available. The value `inherit` is always valid. It means omit `model`, so the role runs on the thread's own model.
 
-- An `arena cross-judge pool` list of exactly one `claude-fable-*` entry, one `claude-opus-*` entry, and one `gemini-*` entry, in any order, takes the role's step 5 list. Fable and Opus are one vendor, so the Fable entry could judge only where the Opus entry also could.
-- A `# budget: unlimited` line becomes `large`, because no role runs above `xhigh`.
-- If the rule has no `# defaults: 2` line either, an old slug is one that matches `grok-*`. An old slug in `feature, refactoring`, `bug-fix`, `perf-issue`, `hillclimb`, or `swarm workers` takes the role's step 5 default. In a panel role (`arena runners`, `arena cross-judge pool`, `interrogate reviewers`), a list of exactly one `claude-opus-*` entry and one old slug, in either order, takes the role's step 5 list. In any other list, each old slug becomes `claude-opus-5-5-high-fast`.
+### 3. Load current state
 
-Every other value is the user's choice and stays, including an old slug in any other role and every `inherit-parent` or `auto` value. Tell the user which values you replaced.
+The default role-to-model mapping is the block shape in step 6. If the install scope's `AGENTS.md` already holds a block between `<!-- pstack:models:start -->` and `<!-- pstack:models:end -->`, read it and treat its `budget` line and role values as the current choices. Otherwise start from the defaults. A role line that is not in step 6 is from a retired role. Drop it. Every other value is the user's choice and stays.
 
-### 3. Budget, map, and confirm
+### 4. Budget, map, and confirm
 
-**(a) Ask for a budget.** Prefer AskQuestion over free text. Offer these three options with these exact labels, and name the current budget when the rule records one. With no rule, say that `large` matches the skill defaults.
+**(a) Ask for a budget** with `clarify_questions`. Offer these three options with these exact labels, and name the current budget when the block records one. With no block, say that `large` matches the skill defaults.
 
 - `large — xhigh reasoning`
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Apply it.** Build the working table from the skill defaults, and on a re-run keep any role you changed by family, list, or alias (`inherit-parent`, `auto`). Families are the ones Phase A of the **arena** skill defines, so Fable is its own family. Each role has a target effort, which is its default's effort moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Most defaults are at `xhigh`, and each budget label names where those land. Set the effort token of every real slug in the role, panel entries included, to the role's target. The effort token is the last token, or the one before a trailing `fast`. If the result is not a detected slug, use the same family's detected slug with the highest effort at or below the target, else mark the role as needing a choice. `inherit-parent` and `auto` do not change. So `medium` turns `claude-opus-5-5-xhigh-fast` into `claude-opus-5-5-high-fast` and `claude-opus-5-5-high-fast` into `claude-opus-5-5-medium-fast`, and `small` turns them into `claude-opus-5-5-medium-fast` and `claude-opus-5-5-low-fast`. Opus 5.5 always runs its `-fast` slug, so every Opus 5.5 value ends in `-fast`. Fable 5.2 and Gemini have no fast slug, so never write one. Gemini tops out at `high`, so a Gemini entry runs at `high` when its role's target is `xhigh`.
+**(b) Apply it.** Build the working table from the defaults, and on a re-run keep any role the user changed by model, list, or `inherit`. Each role has a target reasoning level, which is its default's level moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Set the level of every real model in the role, panel seats included, to the role's target. If a model does not offer that level, use its highest level at or below the target. If it offers none, mark the role as needing a choice. `inherit` does not change. So `medium` turns `anthropic/claude-opus-5-5 xhigh` into `anthropic/claude-opus-5-5 high`, and `small` turns it into `anthropic/claude-opus-5-5 medium`.
 
-**(c) Show the roles and confirm.** Show every role with its model, marking any real slug not in the detected set as needing a choice. Also list each line step 2 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit-parent` and `auto` (both mean: this role runs on the parent chat model, which is how Auto users stay on Auto) as the options. Prefer AskQuestion over free text. For panel roles (arena runners, interrogate reviewers) the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. Fable and the other Claude models are one vendor. An `inherit-parent` or `auto` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
+**(c) Show the roles and confirm.** Show every role with its value, marking any model not in the detected set as needing a choice. Also list each line step 3 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit`. For panel roles (`arena runners`, `interrogate reviewers`) the value is a list, and one subagent runs per entry, `inherit` entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. The vendor is the id's prefix before the slash, so Fable and Opus are one vendor. An `inherit` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
 
-### 4. Validate
+### 5. Validate
 
-Every real slug written must be in the detected set and at `xhigh` or below. `inherit-parent` and `auto` always pass. If a chosen real slug is not available, stop and ask again.
+Every real model written must be in the detected set and at `xhigh` or below. `inherit` always passes. If a chosen model is not available, stop and ask again.
 
-### 5. Write the rule
+### 6. Write the block
 
-Write `~/.cursor/rules/pstack-models.mdc` with `alwaysApply: true`, the `# defaults: 3` line, a `# budget` line with the chosen label and the effort that label names, and one line per role, using the same labels poteto-mode uses. Overwrite the whole file so re-runs stay idempotent. Shape:
+Replace the block between the markers in the install scope's `AGENTS.md`, or append it when there is none. Keep every other line of that file exactly as it was, so re-runs stay idempotent and the user's own instructions survive. Shape:
 
+```markdown
+<!-- pstack:models:start -->
+## pstack models
+
+pstack reads these lines when it picks a model for a subagent role. One line per role: `role: <model_id> <reasoning>`, or `inherit` to run the role on the thread's model. Panels list one seat per entry. Rerun $setup-pstack to change them.
+
+- defaults: 4
+- budget: large (xhigh)
+- feature, refactoring: anthropic/claude-opus-5-5 xhigh
+- bug-fix: anthropic/claude-opus-5-5 xhigh
+- perf-issue: anthropic/claude-opus-5-5 xhigh
+- hillclimb: anthropic/claude-opus-5-5 xhigh
+- judgment and prose: anthropic/claude-opus-5-5 xhigh
+- arena runners: anthropic/claude-fable-5-2 high, anthropic/claude-opus-5-5 high, openai/gpt-6.2-sol high
+- arena cross-judge pool: anthropic/claude-opus-5-5 high, openai/gpt-6.2-sol high
+- swarm workers: anthropic/claude-opus-5-5 high
+- interrogate reviewers: anthropic/claude-fable-5-2 high, anthropic/claude-opus-5-5 high, openai/gpt-6.2-sol high
+<!-- pstack:models:end -->
 ```
----
-description: pstack per-role model choices (overrides skill defaults)
-alwaysApply: true
----
-# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
-# `inherit-parent` or `auto` as a value: the role runs on the parent chat model (omit Task `model` and spawn `generalPurpose`). Alias entries in a panel list still count toward its fan-out.
-# defaults: 3
-# budget: large (xhigh)
-feature, refactoring: claude-opus-5-5-xhigh-fast
-bug-fix: claude-opus-5-5-xhigh-fast
-perf-issue: claude-opus-5-5-xhigh-fast
-hillclimb: claude-opus-5-5-xhigh-fast
-judgment and prose: claude-opus-5-5-xhigh-fast
-arena runners: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-carbon-high
-arena cross-judge pool: claude-opus-5-5-high-fast, gemini-4-carbon-high
-swarm workers: claude-opus-5-5-high-fast
-interrogate reviewers: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-carbon-high
+
+If the user opted in to poteto-mode by default, add this line inside the block, after the role lines:
+
+```markdown
+- default mode: for non-trivial work in this scope, follow $poteto-mode.
 ```
 
-### 6. Confirm
+### 7. Confirm
 
-Tell the user the rule was written and that it applies to new sessions. Re-running this skill updates it.
+Tell the user the block was written, in which scope, and that it applies to threads that start after this one. Re-running this skill updates it.
 
-### 7. Offer a verification skill (optional)
+### 8. Offer a verification skill (optional)
 
-Check whether the project has a way to drive the real app for proof (a `verify-*` skill, or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with /create-verification-skill." On yes, invoke `/create-verification-skill` (resolves wherever pstack is installed: workspace, user, or plugin). On no, move on without pushing.
+Check whether the project has a way to drive the real app for proof (a `verify-*` skill under `.agents/skills/`, or an existing harness). If not, offer once: "want a project-local verification skill, so agents can drive the app the way a user does and prove changes work? I can generate one with $create-verification-skill." On yes, follow the **create-verification-skill** skill. On no, move on without pushing.
 
-### 8. Offer a formal verification skill (optional)
+### 9. Offer a formal verification skill (optional)
 
-Check whether the project already has a formal verification skill (a project skill that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with /create-formal-verification-skill." On yes, invoke `/create-formal-verification-skill` (resolves wherever pstack is installed: workspace, user, or plugin). On no, move on without pushing.
+Check whether the project already has a formal verification skill (a project skill that runs a model checker, a proof, or another verifier against the code). If not, offer once: "want a formal verification skill, so agents can prove a key property of your code holds in every case in scope, not only the cases tests reach? I can generate one with $create-formal-verification-skill." On yes, follow the **create-formal-verification-skill** skill. On no, move on without pushing.
