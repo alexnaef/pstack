@@ -6,7 +6,7 @@ the files in this directory are setup and automation sources. pstack's own skill
 
 ## set it up
 
-1. in a capy thread of the project that will run the automations, type `$setup-benny` or point capy at [`FOR_AGENTS.md`](./FOR_AGENTS.md). name the target repository.
+1. in a capy thread of the project that will run the automations, point capy at [`FOR_AGENTS.md`](./FOR_AGENTS.md). setup-benny stays in this source pack, so a pstack install does not offer it as a `$` command. name the target repository.
 2. let setup install `triage-issue-reports` and `reproduce-and-fix-issues` into the project drive's `skills/`, so every automation run in that project sees them. it must preserve skill folders it did not install and review conflicts instead of overwriting local edits.
 3. let setup confirm that pstack's shared skills reach automation runs in that project through a project or organization drive install:
 

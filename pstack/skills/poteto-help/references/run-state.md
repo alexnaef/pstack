@@ -46,7 +46,9 @@ Take the first row that matches.
 | A PR has open high-severity Capy findings | Review not triaged | Ask the owner to triage per the review-triage reference |
 | A PR is green with no PASS verdict from a verifier | Needs verification | Run the Shipping playbook's step 1 at the head, or the autopilot swarm |
 | A verdict names a SHA whose `git patch-id` differs from the head's | Stale verdict | Re-verify at the head (Shipping step 3) |
-| PASS or PASS+NOTES at the head, CI green, open | Merge-ready | The merge ask itself, such as "merge owner/repo#123", bottom of a stack first. Only the user can give it |
+| A PR has a merge conflict or a stale base (`tools.pr.getOverview` mergeable state) | Blocked on a rebase | Ask the owner to rebase the named branch, bottom of the stack first |
+| A PR has changes requested, fewer approvals than `required_approvals`, open Capy findings not yet triaged, or unresolved review threads | Review not cleared | Ask the owner to triage the findings and threads, or name the reviewer whose approval is missing |
+| PASS or PASS+NOTES at the head, CI green, mergeable, review cleared, open | Merge-ready | The merge ask itself, such as "merge owner/repo#123", bottom of a stack first. Only the user can give it |
 | Merged, and the top issue still has open sub-issues | Landing in progress | The next PR up the stack, or the next queue item |
 | Everything merged and `run.md` has Attention flags | Landed with flags | Review the flagged rows |
 | Everything merged, no flags | Finished | Close the top issue if it is still open, then optionally `$reflect` on the run |

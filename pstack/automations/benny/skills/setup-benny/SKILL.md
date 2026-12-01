@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Benny ships as an automation pack inside pstack. It sits outside pstack's `skills/` folder, so a pstack install does not list it. Setup installs its two operational skills into the project Drive, where every automation run in that project sees them ([Skills](https://docs.capy.ai/skills), [Drive](https://docs.capy.ai/drive)).
 
-The human enters setup with `$setup-benny` or by pointing Capy at the pack's `FOR_AGENTS.md`. Run setup in a thread of the Capy project that will run the automations, so its project Drive is mounted under `~/.capy/drive/`.
+The human enters setup by pointing Capy at the pack's `FOR_AGENTS.md`, which leads here. This skill stays in the source pack and is never installed, so it is not a `$` command. Run setup in a thread of the Capy project that will run the automations, so its project Drive is mounted under `~/.capy/drive/`.
 
 Benny needs configuration in the project Drive and two Capy automations ([Automations](https://docs.capy.ai/automations)).
 

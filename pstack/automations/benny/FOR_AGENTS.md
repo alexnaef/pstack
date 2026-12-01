@@ -55,7 +55,7 @@ start from [`configuration.example.yaml`](./templates/configuration.example.yaml
 
 ## for the agent
 
-the human enters setup with `$setup-benny` or by pointing capy at this file. run it in a thread of the capy project that will run the automations, so its project drive is mounted.
+the human enters setup by pointing capy at this file. setup-benny is not installed, so there is no `$setup-benny` command. run it in a thread of the capy project that will run the automations, so its project drive is mounted.
 
 1. ask which capy project and repository will run the automations.
 2. treat the directory containing this `FOR_AGENTS.md` as the source pack: a pstack checkout, or `alexnaef/pstack` fetched into `~/.capy/work`.
