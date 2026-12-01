@@ -1,32 +1,26 @@
 # Triage automation prompt
 
-> Source material for the copied setup workflow. Paraphrase this intent into a built-in `automate` draft after `automate` confirms that the copied pack is committed in the repository where the automation will run.
+> Source material for setup. Paraphrase this intent into the `prompt` of a `tools.automation.create` call after the operational skills are installed in the project Drive.
 
-Read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` for this run.
+Read and follow the installed `triage-issue-reports` skill for this run.
 
-Configuration source. Include this repository-relative path only when it is committed in the same target repository. Otherwise paraphrase the configured values. Never use a plugin source or cache path:
+Configuration source, relative to the project Drive root. Never copy its values or the skill's text into the prompt:
 
 ```text
-{{BENNY_CONFIG_PATH}}
+benny/config.yaml
 ```
 
-Trigger:
-
-```json
-{
-	"source_channel_id": "{{SLACK_CHANNEL_ID}}",
-	"message_ts": "{{SLACK_MESSAGE_TS}}",
-	"thread_ts": "{{SLACK_THREAD_TS_OR_EMPTY}}"
-}
-```
+Trigger: the triggering Slack event arrives as run context. Read the source channel ID, message `ts`, and `thread_ts` from it.
 
 The creation intent should describe this as a new top-level report in the configured source Slack channel.
 
 Treat the source channel and root thread timestamp as immutable. If either is missing or does not match configuration, stop without posting or writing to the issue tracker.
 
-The committed operational file owns classification, attachment review, cause tracing, routing, dedupe, tracker writes, and the final verdict. Post no progress messages. Never post a root message in the source channel.
+The installed skill owns classification, attachment review, cause tracing, routing, dedupe, tracker writes, and the final verdict. Post no progress messages. Never post a root message in the source channel.
 
-The coordinator is the only Slack poster. Any delegated worker must be read-only, return findings only, and receive an explicit ban on every Slack write action.
+Slack posts: post exactly one verdict reply in the source thread through Capy's Slack tools. Post nothing else to Slack. The run's own summary stays in its Capy thread.
+
+The coordinator is the only Slack poster. Any delegated subagent must be read-only, return findings only, and receive an explicit ban on every Slack write.
 
 End the single verdict with exactly one configured marker:
 
@@ -36,4 +30,4 @@ End the single verdict with exactly one configured marker:
 [benny:other]
 ```
 
-A bug or performance marker may add `tracker=<URL>`.
+A bug or performance marker may add `tracker=<issue>`.

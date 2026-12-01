@@ -2,8 +2,8 @@
 
 **You own the skill's voice.**
 
-1. Use the **create-skill** skill (Cursor's built-in for authoring SKILL.md files).
-2. Validate the skill: frontmatter has `name` and `description`, referenced files exist, cross-skill links resolve.
+1. Write `SKILL.md` in Capy's skill format, in `.agents/skills/<name>/` for a repo or `skills/<name>/` in a Drive scope. The description starts with when to use the skill.
+2. Validate the skill: frontmatter has `name` and `description`, the folder name is lowercase-hyphen, at most 64 characters, and matches `name`, the description is under 1,024 characters, referenced files exist, cross-skill links resolve.
 3. Test cases if structural. Skip if subjective.
 4. Run **Opening a PR**.
 

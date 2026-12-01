@@ -1,12 +1,12 @@
 ---
 name: show-me-your-work
-description: "Keep a reviewable decision trail for long-running or unattended work: a TSV log with one row per decision (what, why, evidence, result). Local by default; commit it when a reviewer needs the trail to trust the result. Use for /show-me-your-work, autonomous or multi-phase runs, or work a human reviews after stepping away."
+description: "Use for $show-me-your-work, autonomous or multi-phase runs, or work a human reviews after stepping away. Keeps the run record: run.md (goal, playbook, phase, next step) plus a TSV decision log with one row per decision (what, why, evidence, result), in the Captain's Drive or the project+personal Drive, where reviewers and $poteto-help find it."
 disable-model-invocation: true
 ---
 
 # Show me your work
 
-Keep one canonical log.
+Keep one canonical run record: a `run.md` that says where the run stands, and one decision log.
 
 ## The format
 
@@ -35,7 +35,7 @@ ts	phase	decision	why	evidence	result
 
 Write each entry the way you'd tell a teammate what you did. Plain words, concrete actions, no AI speak or abstract jargon (the **unslop** skill applies to log text too).
 
-Use the helper `scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>`. It stamps `ts`, writes the header on first use, strips stray tabs/newlines, and prefixes any cell starting with `=`, `+`, `-`, or `@` with a single quote. A bare `printf` appending a row works too, but mind those same bytes if cells come from generated or user-supplied text.
+Use the helper `scripts/log.sh <logfile> <phase> <decision> <why> <evidence> <result>` with the log's Drive path. It stamps `ts`, writes the header on first use, strips stray tabs/newlines, and prefixes any cell starting with `=`, `+`, `-`, or `@` with a single quote. A bare `printf` appending a row works too, but mind those same bytes if cells come from generated or user-supplied text.
 
 Log decision points and checkpoints, not every action: a fork chosen, a unit completed with its verification result, a pivot or revert with its trigger, a blocker surfaced, a gate fixed. For loop runs, one row per iteration. Skip the trivial and self-evident.
 
@@ -43,9 +43,16 @@ A run is one agent conversation, including its later turns and any summary of it
 
 ## Where it lives
 
-By default the log is a working artifact, not committed. Keep it at `decisions.tsv` in the work dir, or `.audit/<task-slug>.tsv` when several efforts run at once, and leave it out of git.
+The run record is a folder named for this thread's code (`tools.thread.get` with `"this"` returns it):
 
-Commit it only when the work is ambitious enough that a reviewer needs the trail to trust the result.
+- In a Captain's crew: `runs/<thread code>/` in the Captain's Drive.
+- Otherwise: `pstack/runs/<thread code>/` in the project+personal Drive.
+
+Both are mounted under `~/.capy/drive/` and named in your Drive context. The folder holds `decisions.tsv` and `run.md`. Drive outlives the machine and the worktree, so a cold-start agent, a reviewer, the Captain, and `$poteto-help` all read the same trail.
+
+Start `run.md` from `references/run-record-template.md` when the run starts, and rewrite its header (phase, next step, PRs, issue, updated) at each phase change and before every hand-back. The header is the current state, not a history. History is the log.
+
+Commit a copy of the log into the PR only when the work is ambitious enough that a reviewer needs the trail beside the diff. Otherwise link the run record from the PR body.
 
 ## Rules
 
@@ -54,7 +61,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 
 ## Audit the log against the transcript
 
-At the end of the run, before handing back, check the log told the truth. Read this run's transcript under the active workspace's `agent-transcripts/` directory (the system prompt names the path). Don't glob across `~/.cursor/projects/*/`. That reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
+At the end of the run, before handing back, check the log told the truth. Read this run's history with `tools.thread.get` on `"this"` (use `transcript` with `tools: true` to see tool calls, or `materialize` to grep the whole thing). Read only this thread and its subagents. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
 
 - Check that every row maps to a real decision or action.
 - Check that each row's evidence resolves and shows what the row claims.
@@ -71,11 +78,11 @@ Before handing back, spawn a subagent on another vendor's model than the one tha
 - Choices that look risky in hindsight (premature, scope-creeping, papering over a symptom).
 - Gaps the user would otherwise miss on a casual skim.
 
-Every reply for a run that produced a trail ends with an "Attention" section. Lead with the reviewer's model on its own line (`reviewed by <model>`), then list each flag pointing to specific rows or moments. "No flags" is a valid value. The model name is not.
+Every reply for a run that produced a trail ends with an "Attention" section, and `run.md` keeps a copy of it. Lead with the reviewer's model on its own line (`reviewed by <model>`), then list each flag pointing to specific rows or moments. "No flags" is a valid value. The model name is not.
 
 ## Reviewing the trail
 
-Read top to bottom, follow the evidence pointers, spot-check. GitHub renders a committed TSV as a table. `column -s$'\t' -t decisions.tsv` renders it in a terminal.
+Read `run.md`, then the log top to bottom, follow the evidence pointers, spot-check. GitHub renders a committed TSV as a table. `column -s$'\t' -t decisions.tsv` renders it in a terminal.
 
 ## Composing this skill
 

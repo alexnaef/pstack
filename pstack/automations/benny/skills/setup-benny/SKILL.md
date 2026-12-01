@@ -1,51 +1,37 @@
 ---
 name: setup-benny
-description: Configure Benny and prepare its triage and repro automations. Use when installing Benny or changing its Slack, tracker, repository, routing, control, model, or budget settings.
+description: Configure Benny and create its triage and repro automations. Use when installing Benny or changing its Slack, tracker, repository, routing, control, model, or budget settings.
 disable-model-invocation: true
 ---
 
 # Set up Benny
 
-Benny ships as a dormant automation pack inside pstack. The plugin manifest exposes only pstack's normal skill root; this file and the two operational files are not slash skills.
+Benny ships as an automation pack inside pstack. It sits outside pstack's `skills/` folder, so a pstack install does not list it. Setup installs its two operational skills into the project Drive, where every automation run in that project sees them ([Skills](https://docs.capy.ai/skills), [Drive](https://docs.capy.ai/drive)).
 
-The human enters setup by pointing Cursor at the pack's `FOR_AGENTS.md`. The bootstrap flow copies the whole pack into the target repository, then reads this file directly at `.cursor/automations/benny/skills/setup-benny/SKILL.md`.
+The human enters setup by pointing Capy at the pack's `FOR_AGENTS.md`, which leads here. This skill stays in the source pack and is never installed, so it is not a `$` command. Run setup in a thread of the Capy project that will run the automations, so its project Drive is mounted under `~/.capy/drive/`.
 
-Benny needs external configuration and two live Cursor automations.
+Benny needs configuration in the project Drive and two Capy automations ([Automations](https://docs.capy.ai/automations)).
 
-Do not create or update an automation until the user explicitly asks. Never put a secret value in plugin files, prompts, or committed configuration.
+Create both automations with `enabled: false`. Never enable one until the user explicitly asks. Never put a secret value in skill files, prompts, or Drive configuration.
 
-## 1. Copy the pack and enable shared pstack skills
+## 1. Install the operational skills and check shared pstack skills
 
-Do this before asking for Benny configuration and before invoking the built-in `/automate` skill.
+Do this before asking for Benny configuration.
 
-Ask which repository will run the automations. The source pack is the directory containing `FOR_AGENTS.md`. The destination is `<target-repository>/.cursor/automations/benny/`.
+Ask which Capy project and repository will run the automations. The source pack is the directory containing `FOR_AGENTS.md`: a pstack checkout, or `alexnaef/pstack` fetched into `~/.capy/work`. The destination is the project Drive's `skills/` folder. A Drive skill installs by writing its files.
 
-Merge the entire source pack into the destination:
+Install both operational skills:
 
-1. Create the destination when it is absent.
-2. Copy every source file to the same relative path.
-3. Preserve destination-only files. Never delete unrelated files during install or refresh.
-4. Keep user-owned configuration, feature maps, and routing maps outside the destination. Never overwrite them.
-5. When an existing source-managed file differs, inspect the diff and merge without discarding local edits. If ownership is ambiguous, stop and ask before replacing it.
-6. Verify that the destination contains `FOR_AGENTS.md`, this setup file, both operational files, their references, and the templates.
+1. Create `skills/triage-issue-reports/` and `skills/reproduce-and-fix-issues/` in the project Drive when they are absent.
+2. Copy every file of the two source skill folders, references included, to the same relative path.
+3. Preserve destination-only files. Never delete unrelated skills or files during install or refresh.
+4. Keep user-owned configuration, feature maps, and routing maps under `benny/` in the project Drive, outside `skills/`. Never overwrite them.
+5. When an existing installed file differs, inspect the diff and merge without discarding local edits. If ownership is ambiguous, stop and ask before replacing it.
+6. Verify that both installed folders contain their `SKILL.md` and references.
 
-If this file is already being read from the target destination, treat the copy as complete and run the same verification before continuing.
+This setup file, `FOR_AGENTS.md`, and the templates stay in the source pack. Do not install them into `skills/`.
 
-Add pstack to the target repository's `.cursor/settings.json`. If the file or `.cursor` directory does not exist, create it.
-
-Merge this entry into the existing JSON or JSONC:
-
-```json
-{
-	"plugins": {
-		"pstack": { "enabled": true }
-	}
-}
-```
-
-Preserve every unrelated top-level setting and every other plugin entry. If `plugins.pstack` already exists, change only its `enabled` value. Preserve comments and valid JSONC syntax when the file uses JSONC. Validate the file after editing it.
-
-Reload the target project or start a fresh agent rooted there. Verify that these shared pstack skills resolve from project scope:
+Verify that these shared pstack skills are installed in the project or organization Drive `skills/`:
 
 - `why`
 - `tdd`
@@ -57,38 +43,30 @@ Reload the target project or start a fresh agent rooted there. Verify that these
 - `principle-fix-root-causes`
 - `principle-prove-it-works`
 
-Do not count a skill loaded from the current session or a user-scoped plugin. The check must show that a fresh agent in the target repository receives pstack through project settings.
+Do not count a skill that only the current person's own Drive provides. An automation may run as a service user, and the check must hold for every run.
 
-If project-scoped plugin installation is unavailable or any shared dependency does not resolve, stop and explain the failure.
+If any shared dependency is missing, stop and explain the failure. Offer to install pstack into the project Drive by its install instructions. Do it only on the user's go.
 
-The Benny files are read directly from `.cursor/automations/benny/`. Do not add that directory to a plugin manifest or expect its `SKILL.md` files to appear in the slash-skill list.
-
-Tell the user that `.cursor/settings.json`, `.cursor/automations/benny/`, and any referenced secret-free configuration must be committed before either automation is enabled. Do not commit them unless the user asks.
-
-Once this check passes, live automation prompts may read the committed operational files by their stable repository-relative paths. They must not embed a plugin cache path or copy the file contents.
+Drive skills and configuration need no commit. Live automation prompts name the installed skill and `benny/config.yaml`. They must not copy skill contents.
 
 ## 2. Adapt the configuration
 
-Open these copied examples:
+Open these source examples:
 
 - `../../templates/configuration.example.yaml`
 - `../reproduce-and-fix-issues/references/feature-map.example.md`
 
-Create user-owned copies outside `.cursor/automations/benny/`. These are configuration files, not pack files. Example locations:
+Create user-owned copies in the project Drive under `benny/`. These are configuration files, not skill files:
 
-- Project config, such as `.cursor/benny/configuration.yaml`
-- Project feature map, such as `.cursor/benny/feature-map.md`
-- Project routing map, such as `.cursor/benny/routing.md`
-- User config, such as `~/.config/benny/configuration.yaml`
-- User feature map, such as `~/.config/benny/feature-map.md`
+- `benny/config.yaml` from the configuration example
+- `benny/feature-map.md` from the feature-map example
+- `benny/routing.md` when the user wants routing
 
 Fill one feature-map section for every user-facing feature the automation may reproduce. Keep it at the user point of view. Do not freeze implementation details or current code paths in the map.
 
-Do not edit the copied examples. Pack refreshes may update source-managed files after conflict review, but they must never touch the user-owned copies.
+Do not edit the examples. Skill refreshes may update installed skill files after conflict review, but they must never touch `benny/`.
 
-Prefer committed, secret-free files in the target repository when a fresh automation checkout must read them. Otherwise paraphrase the required values into the live prompt. Reference a repository file only after the built-in `/automate` skill confirms that the file is committed in the repository where the automation runs.
-
-Use stable repository-relative paths for committed pack and configuration files. Never reference the plugin source directory or a plugin cache path from a live automation.
+Paths inside `benny/config.yaml` are relative to the project Drive root. Every run in the project reads the same files, so live prompts name the files instead of paraphrasing their values.
 
 ## 3. Fill the required choices
 
@@ -96,43 +74,46 @@ Ask for or confirm:
 
 - Source Slack channel ID
 - Optional operations or status channel ID
-- Repository URL and default branch
-- Triage identity or Slack user ID
-- Issue tracker type, team, project, labels, and intake status
-- Tracker adapter skill or MCP actions
+- Repository and default branch
+- Triage identity: the Slack user ID the triage automation posts as. That is Capy's bot user, or the run-as person when `slack_impersonation` is on.
+- Issue tracker: Capy issues by default, or Linear. Labels and intake status, plus team and project for Linear.
+- Tracker adapter skill or MCP tools when the tracker is not Capy issues
 - Optional routing map path
 - Required control skill name
 - Required user-facing feature-map path
 - Status emoji strings
 - Pull request URL format
 - Polling and effort budgets
-- Model slug for triage, repro, code work, and media review
+- Model for triage, repro, code work, and media review
 
-Use only model slugs shown as available in the user's Cursor model picker or supported model list. Do not guess a slug and do not carry over a private default.
+Write each model as a model id and reasoning level, such as `anthropic/claude-opus-5-5 xhigh`, or `inherit`. `inherit` leaves the automation unpinned, so each run uses the run-as principal's default model. Use only models Capy offers the principal. Capy refuses a pinned model the principal cannot use when the automation is saved ([Automations](https://docs.capy.ai/automations#the-model)). Do not guess an id.
 
-The source channel, triage identity, repository, tracker adapter, control skill, and feature map must be explicit. Fail setup if any required value stays ambiguous.
+Slack trigger conditions match on IDs, not names. Resolve channel and user names to IDs first.
 
-Use pstack's `unslop` skill on the final automation names, descriptions, and prompt shims before saving them.
+The source channel, triage identity, repository, tracker, control skill, and feature map must be explicit. Fail setup if any required value stays ambiguous.
+
+Use pstack's `unslop` skill on the final automation names, descriptions, and prompts before saving them.
 
 ## 4. Check integration capabilities
 
 The triage automation needs:
 
-- Read access to the configured source Slack channel and its threads
+- Capy's Slack app in the source channel. Ask the user to run `/invite @Capy` there when it is missing ([Slack](https://docs.capy.ai/integrations/slack)).
+- Read access to the source channel and its threads through Capy's Slack tools
 - Thread-reply access in that channel
-- Attachment metadata and file download access when reports include media
-- Search, read, create, and update access through the configured issue-tracker adapter
+- Attachment download access when reports include media
+- Search, read, create, and update access on the tracker: `tools.issue.*` for Capy issues, or Capy's Linear integration ([Linear](https://docs.capy.ai/integrations/linear))
 
 The repro automation needs:
 
 - Read access to the source thread
 - Thread-reply access in the source channel
-- Optional post and edit access in the configured operations channel
-- Repository read and history access
-- A pull request action that can open a draft pull request
+- Optional post access in the configured operations channel
+- Repository read and history access in the run's checkout
+- `tools.pr.create` with `draft: true`, on a repository Capy's GitHub App covers
 - The configured control-adapter skill
 
-Prefer configured Cursor Slack actions for reads and posts. The optional `BENNY_SLACK_BOT_TOKEN` may fill a narrow gap such as editing one operations status message or downloading an attachment. Store the value in a secret manager or environment, not in YAML.
+Use Capy's Slack tools for reads and posts. They read, send, react, and list channels ([Slack](https://docs.capy.ai/integrations/slack#what-agents-can-do-with-slack)). The optional `BENNY_SLACK_BOT_TOKEN` may fill a narrow gap such as editing one operations status message or downloading an attachment. A person sets its value as a Capy environment variable. Request it with `environment_request_variables`. Never read, print, or store the value.
 
 Do not use undocumented integration endpoints.
 
@@ -140,7 +121,7 @@ Do not use undocumented integration endpoints.
 
 If the user wants reroutes or owner pings:
 
-1. Copy `../triage-issue-reports/references/routing.example.md` outside `.cursor/automations/benny/`.
+1. Copy `../triage-issue-reports/references/routing.example.md` to `benny/routing.md` in the project Drive.
 2. Replace every placeholder with public or organization-local values.
 3. Keep owner pings off by default.
 4. Allow a ping only for a configured feature owner or a confirmed likely regression author.
@@ -165,9 +146,9 @@ If any capability is missing, leave the repro automation disabled. It must fail 
 
 ## 7. Prepare the live automations
 
-Ask whether this is first-time creation or configuration of existing automations.
+Ask whether this is first-time creation or configuration of existing automations. Check with `tools.automation.list` for automations named by `automations.triage_name` and `automations.reproduce_name`. Read each match's full configuration by its `automation_id`.
 
-Read `../../FOR_AGENTS.md` from the copied pack as the primary user-intent source for either path. Use it to understand the two triggers, tools, instructions, outcomes, and shared rules.
+Read `../../FOR_AGENTS.md` from the source pack as the primary user-intent source for either path. Use it to understand the two triggers, tools, instructions, outcomes, and shared rules.
 
 ### First-time creation
 
@@ -175,84 +156,77 @@ Create one automation at a time.
 
 For each automation:
 
-1. Read the matching copied prompt template as secondary internal source material.
-2. Turn `FOR_AGENTS.md`, the finished Benny configuration, and the template intent into a complete natural-language request.
-3. Tell the live prompt to read and follow its exact committed operational file under `.cursor/automations/benny/`.
-4. Use the stable repository-relative path, not a plugin source or cache path. Do not copy the operational file contents into the live prompt.
-5. Read and follow the built-in `automate` skill.
-6. Let `automate` discover Slack channels, the repository, and connected integrations.
-7. Let `automate` confirm that the copied pack and any referenced configuration files are committed in the same repository where the automation will run.
-8. Let `automate` show its draft table, obtain approval, ask readiness, and open the Automations editor.
-9. Finish the editor handoff for this automation before starting the next one.
+1. Read the matching prompt template in `../../templates/` as secondary source material.
+2. Turn `FOR_AGENTS.md`, the finished Benny configuration, and the template intent into a complete prompt.
+3. Tell the prompt to read and follow its installed skill by name and to load `benny/config.yaml` from the project Drive. Do not copy the skill contents into the prompt.
+4. State every Slack post the run may make. Capy automations post to Slack only when the prompt says so ([Automations](https://docs.capy.ai/automations#slack-bursts)).
+5. Show the user the name, prompt, triggers, model, and options. Get approval before saving.
+6. Call `tools.automation.create` with `enabled: false`.
+7. Read `slack_channel_access` in the result. If a channel needs an invite, ask the user to run `/invite @Capy` there.
+8. Finish this automation before starting the next one.
 
-Give `automate` this complete triage intent, filled from configuration:
+Create the triage automation from configuration:
 
-- Name `benny-triage`.
-- Read and follow `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md` for every run.
-- Trigger on each new top-level report in the configured source Slack channel.
-- Read the triggering thread and reply only inside it.
-- Use the configured issue-tracker integration.
-- Classify, inspect evidence, trace cause, dedupe, and create only clear new bugs.
-- End one thread-only verdict with the configured `[benny:bug]`, `[benny:performance]`, or `[benny:other]` marker and optional tracker URL.
-- Never post a source-channel root message.
+- `name`: `benny-triage`.
+- `prompt`: read and follow the installed `triage-issue-reports` skill and `benny/config.yaml` for every run. Read the triggering thread and reply only inside it. Post exactly one thread-only verdict through Capy's Slack tools, ending with the configured `[benny:bug]`, `[benny:performance]`, or `[benny:other]` marker and optional tracker issue. Post nothing else to Slack. Never post a source-channel root message.
+- `triggers`: one Slack trigger with `event: "message"`, `conditions` of `channels: [<source channel ID>]`, `message_placements: ["top_level"]`, and `grouping_window_seconds: 0` so each report starts its own run. Add the `run_when` gate "a new top-level report of a bug, performance issue, feature request, or question" ([Automations](https://docs.capy.ai/automations#the-run-when-gate)). Leave `ack_reaction` unset.
+- `thread_mode: "new"`, so each report gets its own run and coordinates.
+- `quiet_slack_posts: true`, so no status card or footer joins the one verdict.
+- `repos`: the configured repository and default branch.
+- `model`: the triage model. Omit it for `inherit`.
+- `enabled: false`.
 
-After the triage editor handoff is complete, give `automate` this complete repro and fix intent:
+After the triage automation is saved, create the repro and fix automation:
 
-- Name `benny-reproduce`.
-- Read and follow `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md` for every run.
-- Trigger on the same new top-level reports in the configured source Slack channel.
-- Use the configured repository and default branch.
-- Read the source thread and reply only inside it.
-- Include pull request creation and the configured tracker, control-adapter, and feature-map requirements. Paraphrase mapped user paths and states unless `automate` confirms an eligible committed file in the same repository.
-- Wait for a trusted triage marker before acting.
-- Reproduce the exact symptom twice through the mapped real UI and capture evidence.
-- Verify an existing fix without authoring over it.
-- Attempt an optional bounded fix only after confirmed repro, then open a draft pull request when proof and checks pass.
-- Never post a source-channel root message.
-
-Do not duplicate `automate`'s Slack, repository, integration, completeness, authentication, draft-review, approval, readiness, or editor-handoff work.
+- `name`: `benny-reproduce`.
+- `prompt`: read and follow the installed `reproduce-and-fix-issues` skill and `benny/config.yaml` for every run. Use the configured repository, default branch, tracker, control adapter, and feature map. Wait for a trusted triage marker before acting. Reproduce the exact symptom twice through the mapped real UI and capture evidence. Verify an existing fix without authoring over it. Attempt an optional bounded fix only after a confirmed repro, then open a draft pull request with `tools.pr.create` and `draft: true` when proof and checks pass. Post to Slack only as the skill states: at most one concise source-thread reply, and status in the configured operations thread. Never post a source-channel root message.
+- `triggers`: the same Slack trigger as triage, or another trigger the user chose, such as `on_demand` or `incoming_webhook`. Every trigger still waits for the marker.
+- `thread_mode: "new"` and `quiet_slack_posts: true`.
+- `repos`: the configured repository and default branch.
+- `model`: the reproduce model. Omit it for `inherit`.
+- `enabled: false`.
 
 ### Existing automations
 
-The built-in `automate` skill is creation-only. Do not use it to search for, inspect, or update existing automations.
+Finish configuration, routing, control-adapter, and feature-map validation. Then show the user each field to change.
 
-Finish configuration, routing, control-adapter, and feature-map validation. Then give the user this concise editor checklist.
-
-For the existing triage automation, update:
+For the existing triage automation, check:
 
 - Name and description
-- Direct instruction to read `.cursor/automations/benny/skills/triage-issue-reports/SKILL.md`
-- New top-level Slack report trigger and source channel
-- Slack thread read and reply capabilities
-- Issue-tracker integration
-- Paraphrased triage instructions, thread-only rule, and Benny verdict markers
+- Direct instruction to read and follow the installed `triage-issue-reports` skill and `benny/config.yaml`
+- New top-level Slack report trigger, source channel, and `run_when` gate
+- Explicit Slack posting policy, thread-only rule, and Benny verdict markers
+- Tracker
+- `thread_mode` and `quiet_slack_posts`
 
-For the existing repro automation, update:
+For the existing repro automation, check:
 
 - Name and description
-- Direct instruction to read `.cursor/automations/benny/skills/reproduce-and-fix-issues/SKILL.md`
+- Direct instruction to read and follow the installed `reproduce-and-fix-issues` skill and `benny/config.yaml`
 - Matching Slack trigger and source channel
 - Repository and default branch
-- Slack thread read and reply capabilities
-- Pull request action
+- Explicit Slack posting policy
+- Draft pull requests through `tools.pr.create`
 - Tracker, control-adapter, and feature-map requirements
 - Paraphrased marker wait, evidence, verification, and bounded-fix instructions
 
-Ask the user to update each existing automation directly in its Automations editor. Do not create replacements or duplicates.
+After approval, apply the change with `tools.automation.update` on the existing `automation_id`. Its `triggers` array replaces the whole trigger set, so pass every trigger to keep. Leave `enabled` as it is. Do not create replacements or duplicates.
 
 ### Creation boundary
 
-Never call a direct automation backend service or backend automation tool. Never use a browser URL that carries draft fields. Never build or open a Cursor protocol deep link. For new automations, the only finish path is the built-in `automate` skill's reviewed Automations editor handoff.
+Create and change automations only with `tools.automation.create` and `tools.automation.update`. Never call Capy's public API with a key from setup.
 
-Do not enable either automation until the thread-safety test passes after the editor save.
+Enable an automation only when the user explicitly asks, with `tools.automation.update` and `enabled: true`. Do not ask to enable either one until its thread-safety checks pass.
 
 ## 8. Test thread safety
 
 Use a test channel or a harmless test report.
 
-Before testing, confirm that the target repository's `.cursor/settings.json`, `.cursor/automations/benny/`, and every referenced secret-free configuration file are committed on the branch used by the automation checkout. Confirm that both live prompts point at their exact committed operational files. If any check fails, stop. Tell the user that the automation cannot be enabled yet.
+Before testing, confirm that both operational skills are installed in the project Drive, that `benny/config.yaml` and every file it names exist there, and that both prompts name their installed skill. If any check fails, stop. Tell the user that the automation cannot be enabled yet.
 
-Verify:
+Offer one test run of each automation with `tools.automation.trigger`. It runs the stored prompt even while the automation is disabled, with no Slack event ([Automations](https://docs.capy.ai/automations#who-the-automation-runs-as)). Each run must find no source coordinates and stop with no post and no tracker issue. Read the run's thread to confirm.
+
+The live checks need a real Slack event, so they run only after the user enables triage, ideally on a test channel. Verify:
 
 1. Triage stores the root `thread_ts` and posts exactly one verdict as a reply.
 2. The verdict contains one configured marker.
@@ -262,4 +236,4 @@ Verify:
 6. A delegated worker cannot use any Slack write action.
 7. Missing coordinates, a deleted parent, or a failed preflight produces no post and no tracker issue.
 
-Enable normal traffic only after all seven checks pass.
+Recommend normal traffic only after all seven checks pass.
