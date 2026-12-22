@@ -33,7 +33,7 @@ two steps:
 
 new here? the [pstack guide](./docs/guide/README.md) walks you through a first real task, from setup and prompting through verification and overnight runs. stuck, or unsure which skill fits? ask [`$poteto-help`](./skills/poteto-help/SKILL.md).
 
-that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to `anthropic/claude-opus-5-5` at xhigh, and no role runs above xhigh. outside a review panel, `anthropic/claude-fable-5-2` runs only when you name it or after two opus 5.5 runs of the same brief fail. the default panel is `anthropic/claude-fable-5-2`, `anthropic/claude-opus-5-5`, and `openai/gpt-6.2-sol`, each at high. [`$setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
+that's it. the other skills are situational, and the mode skill uses them for you as needed. out of the box, code delegates (feature, refactoring, bug fix, perf, hillclimb), prose, and judgment go to `anthropic/claude-opus-5-6` at xhigh, and no role runs above xhigh. outside a review panel, `anthropic/claude-fable-5-2` runs only when you name it or after two opus 5.6 runs of the same brief fail. the default panel is `anthropic/claude-fable-5-2`, `anthropic/claude-opus-5-6`, and `openai/gpt-6.3-astra`, each at high. [`$setup-pstack`](./skills/setup-pstack/SKILL.md) changes any of it.
 
 ## usage
 

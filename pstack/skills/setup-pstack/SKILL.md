@@ -31,7 +31,7 @@ The default role-to-model mapping is the block shape in step 6. If the install s
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Apply it.** Build the working table from the defaults, and on a re-run keep any role the user changed by model, list, or `inherit`. Each role has a target reasoning level, which is its default's level moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Set the level of every real model in the role, panel seats included, to the role's target. If a model does not offer that level, use its highest level at or below the target. If it offers none, mark the role as needing a choice. `inherit` does not change. So `medium` turns `anthropic/claude-opus-5-5 xhigh` into `anthropic/claude-opus-5-5 high`, and `small` turns it into `anthropic/claude-opus-5-5 medium`.
+**(b) Apply it.** Build the working table from the defaults, and on a re-run keep any role the user changed by model, list, or `inherit`. Each role has a target reasoning level, which is its default's level moved by the budget. `large` keeps it, `medium` lowers it one step, and `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above `xhigh`, and a target at the bottom of the ladder stays there. Set the level of every real model in the role, panel seats included, to the role's target. If a model does not offer that level, use its highest level at or below the target. If it offers none, mark the role as needing a choice. `inherit` does not change. So `medium` turns `anthropic/claude-opus-5-6 xhigh` into `anthropic/claude-opus-5-6 high`, and `small` turns it into `anthropic/claude-opus-5-6 medium`.
 
 **(c) Show the roles and confirm.** Show every role with its value, marking any model not in the detected set as needing a choice. Also list each line step 3 dropped. Ask whether to accept as-is or change specific roles, offering the detected models at `xhigh` or below plus `inherit`. For panel roles (`arena runners`, `interrogate reviewers`) the value is a list, and one subagent runs per entry, `inherit` entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge. It tries only values from a vendor other than the parent's, in list order, so order it by preference. The vendor is the id's prefix before the slash, so Fable and Opus are one vendor. An `inherit` value never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
 
@@ -49,17 +49,17 @@ Replace the block between the markers in the install scope's `AGENTS.md`, or app
 
 pstack reads these lines when it picks a model for a subagent role. One line per role: `role: <model_id> <reasoning>`, or `inherit` to run the role on the thread's model. Panels list one seat per entry. Rerun $setup-pstack to change them.
 
-- defaults: 4
+- defaults: 5
 - budget: large (xhigh)
-- feature, refactoring: anthropic/claude-opus-5-5 xhigh
-- bug-fix: anthropic/claude-opus-5-5 xhigh
-- perf-issue: anthropic/claude-opus-5-5 xhigh
-- hillclimb: anthropic/claude-opus-5-5 xhigh
-- judgment and prose: anthropic/claude-opus-5-5 xhigh
-- arena runners: anthropic/claude-fable-5-2 high, anthropic/claude-opus-5-5 high, openai/gpt-6.2-sol high
-- arena cross-judge pool: anthropic/claude-opus-5-5 high, openai/gpt-6.2-sol high
-- swarm workers: anthropic/claude-opus-5-5 high
-- interrogate reviewers: anthropic/claude-fable-5-2 high, anthropic/claude-opus-5-5 high, openai/gpt-6.2-sol high
+- feature, refactoring: anthropic/claude-opus-5-6 xhigh
+- bug-fix: anthropic/claude-opus-5-6 xhigh
+- perf-issue: anthropic/claude-opus-5-6 xhigh
+- hillclimb: anthropic/claude-opus-5-6 xhigh
+- judgment and prose: anthropic/claude-opus-5-6 xhigh
+- arena runners: anthropic/claude-fable-5-2 high, anthropic/claude-opus-5-6 high, openai/gpt-6.3-astra high
+- arena cross-judge pool: anthropic/claude-opus-5-6 high, openai/gpt-6.3-astra high
+- swarm workers: anthropic/claude-opus-5-6 high
+- interrogate reviewers: anthropic/claude-fable-5-2 high, anthropic/claude-opus-5-6 high, openai/gpt-6.3-astra high
 <!-- pstack:models:end -->
 ```
 

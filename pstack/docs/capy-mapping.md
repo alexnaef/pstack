@@ -34,10 +34,10 @@ Capy facts cite [docs.capy.ai](https://docs.capy.ai). Tool names such as `tools.
 
 | Cursor | Capy |
 | --- | --- |
-| `claude-opus-5-5-xhigh-fast` | `anthropic/claude-opus-5-5` at `xhigh`. Capy has no fast mode for Anthropic models, so the "always run the fast slug" rule is gone. |
-| `claude-opus-5-5-high-fast` | `anthropic/claude-opus-5-5` at `high` |
+| `claude-opus-5-5-xhigh-fast` | `anthropic/claude-opus-5-6` at `xhigh`. Capy has no fast mode for Anthropic models, so the "always run the fast slug" rule is gone. |
+| `claude-opus-5-5-high-fast` | `anthropic/claude-opus-5-6` at `high` |
 | `claude-fable-5-2-high` | `anthropic/claude-fable-5-2` at `high` |
-| A Gemini panel seat | `openai/gpt-6.2-sol` at `high`. Gemini is not used. |
+| A Gemini panel seat | `openai/gpt-6.3-astra` at `high`. Gemini is not used. |
 | `inherit-parent`, `auto` | `inherit`: omit `model`, so the subagent runs on the thread's model. |
 | `~/.cursor/rules/pstack-models.mdc` | The models block. |
 | A slug the Task tool rejects | Capy refuses a blocked model and names the permitted ones. Fall back to the role default, then `inherit`, and say so. |

@@ -88,13 +88,13 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Defaults for every subagent.** `machine: "fresh"` for anything that writes or needs isolation, `machine: "shared"` for read-only work on this tree, file pointers rather than inlined context, and an explicit model per role. `$setup-pstack` writes the models block, a marked section in the `AGENTS.md` of the Drive scope pstack is installed into, so its role lines are in context at thread start. They override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no line keeps its default. A line of `inherit` runs the role on the thread's model, so omit `model`. Each code playbook reads its own line (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If no models block is in context, tell the user once per session that `$setup-pstack` sets one.
 
-- Code, prose, and judgment: `anthropic/claude-opus-5-5` at `xhigh`.
-- Trivial mechanical edits: `anthropic/claude-opus-5-5` at `high`.
-- Diverse review and design panels: one seat each on `anthropic/claude-fable-5-2`, `anthropic/claude-opus-5-5`, and `openai/gpt-6.2-sol`, all at `high`.
+- Code, prose, and judgment: `anthropic/claude-opus-5-6` at `xhigh`.
+- Trivial mechanical edits: `anthropic/claude-opus-5-6` at `high`.
+- Diverse review and design panels: one seat each on `anthropic/claude-fable-5-2`, `anthropic/claude-opus-5-6`, and `openai/gpt-6.3-astra`, all at `high`.
 
-**Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
+**Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.6 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
 
-**Match the model to the job.** Start from the role's line or default, keep its family, and set the reasoning level the job needs. The `$setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to `xhigh`, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `anthropic/claude-opus-5-5` at `high` by default. If Capy refuses a model, it names the permitted ones. Never pass the refused one again. Fall back to the role's line or default, then the calling skill's fallback, then the closest permitted model of the same family, then `inherit`. Say so.
+**Match the model to the job.** Start from the role's line or default, keep its family, and set the reasoning level the job needs. The `$setup-pstack` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to `xhigh`, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above `xhigh`. Verification always runs on the `swarm workers` model, `anthropic/claude-opus-5-6` at `high` by default. If Capy refuses a model, it names the permitted ones. Never pass the refused one again. Fall back to the role's line or default, then the calling skill's fallback, then the closest permitted model of the same family, then `inherit`. Say so.
 
 You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 
