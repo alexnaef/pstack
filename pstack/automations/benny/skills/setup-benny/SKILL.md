@@ -86,7 +86,7 @@ Ask for or confirm:
 - Polling and effort budgets
 - Model for triage, repro, code work, and media review
 
-Write each model as a model id and reasoning level, such as `anthropic/claude-opus-5-5 xhigh`, or `inherit`. `inherit` leaves the automation unpinned, so each run uses the run-as principal's default model. Use only models Capy offers the principal. Capy refuses a pinned model the principal cannot use when the automation is saved ([Automations](https://docs.capy.ai/automations#the-model)). Do not guess an id.
+Write each model as a model id and reasoning level, such as `anthropic/claude-opus-5-6 xhigh`, or `inherit`. `inherit` leaves the automation unpinned, so each run uses the run-as principal's default model. Use only models Capy offers the principal. Capy refuses a pinned model the principal cannot use when the automation is saved ([Automations](https://docs.capy.ai/automations#the-model)). Do not guess an id.
 
 Slack trigger conditions match on IDs, not names. Resolve channel and user names to IDs first.
 
